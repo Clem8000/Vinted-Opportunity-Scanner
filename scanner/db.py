@@ -22,6 +22,8 @@ def init_db():
         conn.execute("""CREATE TABLE IF NOT EXISTS processed_files (
             fingerprint TEXT PRIMARY KEY, filename TEXT NOT NULL,
             imported_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, imported_rows INTEGER NOT NULL DEFAULT 0)""")
+        conn.execute("""CREATE TABLE IF NOT EXISTS source_state (
+            source_id TEXT PRIMARY KEY, last_poll_at TEXT NOT NULL)""")
 
 def is_file_processed(fingerprint):
     with _connect() as conn:
@@ -31,6 +33,18 @@ def mark_file_processed(fingerprint, filename, imported_rows):
     with _connect() as conn:
         conn.execute("INSERT OR IGNORE INTO processed_files (fingerprint, filename, imported_rows) VALUES (?, ?, ?)",
                      (fingerprint, filename, int(imported_rows)))
+
+
+def get_source_last_poll(source_id):
+    with _connect() as conn:
+        row = conn.execute("SELECT last_poll_at FROM source_state WHERE source_id=?", (source_id,)).fetchone()
+        return row["last_poll_at"] if row else None
+
+def set_source_last_poll(source_id, timestamp):
+    with _connect() as conn:
+        conn.execute("""INSERT INTO source_state (source_id, last_poll_at) VALUES (?, ?)
+            ON CONFLICT(source_id) DO UPDATE SET last_poll_at=excluded.last_poll_at""",
+            (source_id, timestamp))
 
 def upsert_listings(frame):
     df = frame.copy()
