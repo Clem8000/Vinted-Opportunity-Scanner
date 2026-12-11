@@ -19,6 +19,18 @@ def init_db():
             created_at TEXT DEFAULT CURRENT_TIMESTAMP, condition TEXT DEFAULT '',
             shipping_cost REAL DEFAULT 0, estimated_resale_price REAL DEFAULT 0,
             unique_key TEXT NOT NULL UNIQUE)""")
+        conn.execute("""CREATE TABLE IF NOT EXISTS processed_files (
+            fingerprint TEXT PRIMARY KEY, filename TEXT NOT NULL,
+            imported_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, imported_rows INTEGER NOT NULL DEFAULT 0)""")
+
+def is_file_processed(fingerprint):
+    with _connect() as conn:
+        return conn.execute("SELECT 1 FROM processed_files WHERE fingerprint=?", (fingerprint,)).fetchone() is not None
+
+def mark_file_processed(fingerprint, filename, imported_rows):
+    with _connect() as conn:
+        conn.execute("INSERT OR IGNORE INTO processed_files (fingerprint, filename, imported_rows) VALUES (?, ?, ?)",
+                     (fingerprint, filename, int(imported_rows)))
 
 def upsert_listings(frame):
     df = frame.copy()
