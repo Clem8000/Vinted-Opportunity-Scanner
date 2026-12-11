@@ -1,0 +1,5 @@
+title,brand,category,price,url,created_at,condition,shipping_cost,estimated_resale_price
+Veste en jean,Levis,Vetements,18,https://example.com/item/1,2026-12-11T12:00:00,Tres bon etat,2,45
+Sac a dos,Eastpak,Accessoires,12,https://example.com/item/2,2026-12-11T12:10:00,Bon etat,2,28
+Sneakers,Adidas,Chaussures,32,https://example.com/item/3,2026-12-11T12:20:00,Tres bon etat,3,50
+Parfum exemple,Autre,Parfums,20,https://example.com/item/4,2026-12-11T12:30:00,Neuf,2,42
