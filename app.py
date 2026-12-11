@@ -4,6 +4,7 @@ from scanner.analytics import rank_niches
 from scanner.db import init_db, load_listings, upsert_listings
 from scanner.inbox import INBOX_DIR, scan_inbox
 from scanner.scoring import score_listings
+from scanner.source_poll import poll_authorized_source
 
 st.set_page_config(page_title="Vinted Opportunity Scanner", page_icon="🔎", layout="wide")
 init_db()
@@ -19,6 +20,12 @@ with st.sidebar:
 def dashboard():
     st.title("🔎 Vinted Opportunity Scanner")
     st.caption("Flux actualisé automatiquement toutes les 30 secondes · Données issues de sources autorisées.")
+
+    api_result = poll_authorized_source()
+    if api_result["status"] == "polled":
+        st.success(f"Source API actualisée : {api_result['rows']} annonce(s) reçue(s).")
+    elif api_result["status"] == "error":
+        st.warning("Source API : " + api_result["message"])
 
     results = scan_inbox()
     new_imports = [item for item in results if item["status"] == "imported"]
