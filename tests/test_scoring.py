@@ -23,3 +23,22 @@ def test_niche_ranking_returns_expected_columns():
     assert result.iloc[0]["niche"] == "Shoes · Brand X"
     assert result.iloc[0]["annonces"] == 4
     assert "indice_niche" in result.columns
+
+def test_inbox_imports_each_file_content_once(tmp_path, monkeypatch):
+    from scanner import db, inbox
+
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "test.sqlite")
+    monkeypatch.setattr(inbox, "INBOX_DIR", tmp_path / "inbox")
+    db.init_db()
+    inbox.INBOX_DIR.mkdir(parents=True)
+    (inbox.INBOX_DIR / "new.csv").write_text(
+        "title,price,category\nFresh listing,12,Accessories\n",
+        encoding="utf-8",
+    )
+
+    first = inbox.scan_inbox()
+    second = inbox.scan_inbox()
+
+    assert first[0]["status"] == "imported"
+    assert second == []
+    assert len(db.load_listings()) == 1
