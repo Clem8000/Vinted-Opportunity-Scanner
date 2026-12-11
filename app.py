@@ -8,17 +8,17 @@ from scanner.scoring import score_listings
 st.set_page_config(page_title="Vinted Opportunity Scanner", page_icon="🔎", layout="wide")
 init_db()
 
+with st.sidebar:
+    st.header("Rentabilité")
+    fees = st.number_input("Frais de vente estimés (%)", min_value=0.0, max_value=30.0, value=0.0, step=0.5)
+    extra = st.number_input("Autres coûts par article (€)", min_value=0.0, value=0.0, step=0.5)
+    min_profit = st.number_input("Bénéfice net minimum (€)", min_value=0.0, value=8.0, step=1.0)
+    min_roi = st.number_input("ROI minimum (%)", min_value=0.0, value=30.0, step=5.0)
+
 @st.fragment(run_every="30s")
 def dashboard():
     st.title("🔎 Vinted Opportunity Scanner")
     st.caption("Flux actualisé automatiquement toutes les 30 secondes · Données issues de sources autorisées.")
-
-    with st.sidebar:
-        st.header("Rentabilité")
-        fees = st.number_input("Frais de vente estimés (%)", min_value=0.0, max_value=30.0, value=0.0, step=0.5)
-        extra = st.number_input("Autres coûts par article (€)", min_value=0.0, value=0.0, step=0.5)
-        min_profit = st.number_input("Bénéfice net minimum (€)", min_value=0.0, value=8.0, step=1.0)
-        min_roi = st.number_input("ROI minimum (%)", min_value=0.0, value=30.0, step=5.0)
 
     results = scan_inbox()
     new_imports = [item for item in results if item["status"] == "imported"]
